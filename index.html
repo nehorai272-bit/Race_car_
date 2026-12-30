@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>מירוץ – קומה 11</title>
+<title>מירוץ – קומה 12</title>
 <meta name="claude:search" content="משחק מירוצי מכוניות בתלת־ממד לטלפון, במסך לרוחב. נוהגים במסלול עם היגוי, גז, ברקס, דריפט וטורבו ואוספים כסף בכל הקפה.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#14202b;font-family:system-ui,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -16,7 +16,7 @@ button{position:absolute;border:2px solid #ffffff66;background:#14202bb0;color:#
 button.on{background:#ffc83d;color:#14202b}
 svg{width:58%;height:58%;fill:currentColor}
 #l,#r{bottom:24px;width:68px;height:68px}
-#l{left:24px}#r{left:108px}
+#l{left:24px}#r{left:124px}
 #gas{right:24px;bottom:22px;width:82px;height:128px}
 #brk{right:120px;bottom:22px;width:68px;height:76px}
 #tur{right:28px;bottom:166px;width:72px;height:72px}
@@ -44,6 +44,13 @@ svg{width:58%;height:58%;fill:currentColor}
 #gar{position:absolute;inset:0;background:#14202b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;direction:rtl;z-index:4}#gar[hidden]{display:none}
 #cols button{width:44px;height:44px;padding:0}#ups button{min-width:220px}
 #pause{top:64px;right:10px;width:46px;height:46px;border-radius:12px}
+#home{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;padding:18px 24px;box-sizing:border-box;direction:rtl;color:#fff;background:linear-gradient(#0009,#0000 35%,#0000 65%,#000b)}
+#home[hidden]{display:none}#home h1{margin:0;font-size:38px;font-style:italic;font-weight:900;text-shadow:0 3px 10px #000}
+#home div{display:flex;justify-content:space-between;align-items:flex-end}
+#home button{position:static;font-size:20px;padding:12px 24px;border-radius:8px}
+#home #play{background:linear-gradient(#ffd83d,#ff8a00);color:#14202b;border:0;font-size:28px;font-weight:900;padding:14px 56px;transform:skewX(-8deg)}
+#g.lobby>button,#g.lobby>#hud,#g.lobby>#map,#g.lobby>#bar{display:none}
+#gar{justify-content:flex-end!important;padding-bottom:14px;background:linear-gradient(#0000 35%,#14202bee 65%)!important}
 </style>
 </head>
 <body>
@@ -61,7 +68,8 @@ svg{width:58%;height:58%;fill:currentColor}
 <div id="msg"></div>
 <button id="pause" aria-label="השהיה"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
 <div id="gar" hidden><h2>מוסך · <span id="bank"></span> כסף</h2><div class="row" id="cols"></div><div class="row" id="ups"></div><button id="back">חזרה</button></div>
-<div id="menu"><h2>בחר מסלול</h2><div id="cards"><button data-t="0"><canvas width="280" height="230"></canvas>עיר בשקיעה</button><button data-t="1"><canvas width="280" height="230"></canvas>מדבר</button><button data-t="2"><canvas width="280" height="230"></canvas>יער</button></div><div class="row"><button data-d="0">קל</button><button data-d="1" class="on">בינוני</button><button data-d="2">קשה</button><button id="open">מוסך</button></div></div>
+<div id="home"><h1>מירוץ על</h1><div><button id="play">שחק</button><button id="gopen">מוסך</button></div></div>
+<div id="menu" hidden><h2>בחר מסלול</h2><div id="cards"><button data-t="0"><canvas width="280" height="230"></canvas>עיר בשקיעה</button><button data-t="1"><canvas width="280" height="230"></canvas>מדבר</button><button data-t="2"><canvas width="280" height="230"></canvas>יער</button></div><div class="row"><button data-d="0">קל</button><button data-d="1" class="on">בינוני</button><button data-d="2">קשה</button><button id="open">מוסך</button></div></div>
 <button id="view" aria-label="זווית ראייה"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zm9 2.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></svg></button>
 <button id="snd" aria-label="צליל"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zm13-2q6 5 0 10l-1.4-1.5q4-3.5 0-7z"/></svg></button>
 <canvas id="map" width="130" height="110" aria-label="מפת המסלול"></canvas>
@@ -299,6 +307,8 @@ function garage(){
     add('ups',name+' '+up[k]+'/3'+(full?'':' · '+price),()=>{if(!full&&cash>=price){cash-=price;up[k]++}});
   }
 }
+$('play').addEventListener('click',()=>{$('home').hidden=true;$('menu').hidden=false});
+$('gopen').addEventListener('click',()=>{garage();$('gar').hidden=false});
 $('open').addEventListener('click',()=>{garage();$('gar').hidden=false});
 $('back').addEventListener('click',()=>$('gar').hidden=true);
 for(const b of document.querySelectorAll('[data-d]'))b.addEventListener('click',()=>{diff=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(o=>o.classList.toggle('on',o==b))});
@@ -484,8 +494,8 @@ function effects(dt,on){
 function frame(now){
   const dt=Math.min((now-last)/1000,.04);last=now;
   if(paused){if(vol)vol.gain.value=0;renderer.render(scene,cam);requestAnimationFrame(frame);return}
-  if(clock<=1&&!done&&$('menu').hidden)raceT+=dt;
-  if($('menu').hidden)clock=Math.max(0,clock-dt);
+  if(clock<=1&&!done&&$('menu').hidden&&$('home').hidden)raceT+=dt;
+  if($('menu').hidden&&$('home').hidden)clock=Math.max(0,clock-dt);
   const go=clock<=1&&!done&&me<=0;
   const boost=go&&!!key.tur&&turbo>(boosting?0:.15);boosting=boost;
   const max=(boost?62:44)+up.e*2+Math.max(0,rank-4);
@@ -536,12 +546,14 @@ function frame(now){
   cam.position.lerp(camPos,view==2?1:1-Math.exp(-9*dt));
   cam.lookAt(pos.x+fx*(view==2?20:4),view==1?0:1.35+air,pos.z+fz*(view==2?20:4));
   car.visible=me<=0&&view!=2;sparks(dt);
+  const lobby=!$('home').hidden||!$('gar').hidden;box.classList.toggle('lobby',lobby);
+  if(lobby){const t=now/4500;car.visible=true;cam.position.set(pos.x+Math.sin(t)*7,2.1,pos.z+Math.cos(t)*7);cam.lookAt(pos.x,.7,pos.z)}
   for(const f of flames){f.visible=boost;f.scale.y=.8+Math.random()*.4}
   for(const w of realWheels)w.rotation.x-=v*dt/.36;
   effects(dt,me<=0&&!air&&v>15&&(drift||(key.brk&&go)));
   car.rotation.z=air?0:steer*Math.min(1,v/40)*(drift?.1:.06); // body roll
   if(boost&&view!=1){cam.position.x+=(Math.random()-.5)*.09;cam.position.y+=(Math.random()-.5)*.07}
-  if(vol){vol.gain.value=mute||done?0:.05;osc.frequency.value=50+Math.abs(v)*2.6+(boost?40:0)}
+  if(vol){vol.gain.value=mute||done||lobby?0:.05;osc.frequency.value=50+Math.abs(v)*2.6+(boost?40:0)}
   cam.fov+=((boost?78:65)-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix();
 
   $('spd').textContent=Math.round(Math.abs(v)*4.5);$('cash').textContent=cash;$('lap').textContent=Math.max(1,Math.min(3,lap));
